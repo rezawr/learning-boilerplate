@@ -1,0 +1,88 @@
+{{- if .Values.cronjobs }}
+
+{{- $root := $ -}}
+
+{{- range $name, $cronjob := $root.Values.cronjobs }}
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "gotrade-gopulse-cronjob.fullname" $ }}-{{ $name }}
+  labels: {{- include "gotrade-gopulse-cronjob.labels" $ | nindent 4 }}
+  annotations: {{- include "gotrade-gopulse-cronjob.annotations" $ | nindent 4 }}
+spec:
+  schedule: {{ $cronjob.schedule }}
+  successfulJobsHistoryLimit: 0
+  selector:
+    matchLabels:
+      {{- include "gotrade-gopulse-cronjob.selectorLabels" $ | nindent 6 }}
+      tr8.io/type: job
+  concurrencyPolicy: {{ $cronjob.policies.concurrencyPolicy }}
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          annotations: {{- include "gotrade-gopulse-cronjob.annotations" $ | nindent 12 }}
+          {{- with $root.Values.podAnnotations }}
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          labels:
+            app: {{ include "gotrade-gopulse-cronjob.fullname" $ }}-{{ $name }}
+            tr8.io/type: job
+            {{- include "gotrade-gopulse-cronjob.selectorLabels" $ | nindent 12 }}
+            {{ include "gotrade-gopulse-cronjob.labels" $ | nindent 12 }}
+        spec:
+          {{- with $root.Values.imagePullSecrets }}
+          imagePullSecrets:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          serviceAccountName: {{ include "gotrade-gopulse-cronjob.serviceAccountName" $ }}
+          securityContext:
+            {{- toYaml $root.Values.podSecurityContext | nindent 12 }}
+          containers:
+            - name: {{ $.Chart.Name }}-{{ $name }}
+              securityContext:
+                {{- toYaml $root.Values.podSecurityContext | nindent 16 }}
+              image: "{{ $root.Values.image.repository }}:{{ $root.Values.image.tag | default $.Chart.AppVersion }}"
+              imagePullPolicy: {{ $root.Values.image.pullPolicy }}
+              command: {{- toYaml $cronjob.command | nindent 16 }}
+              resources:
+                {{- toYaml $cronjob.resources | nindent 16 }}
+              envFrom:
+                - secretRef:
+                    name: {{ $root.Values.envFromSecret }}
+              env:
+              - name: LANDSCAPE
+                value: {{ $root.Values.serviceTree.landscape }}
+          {{- if $root.Values.mountConfig }}
+              volumeMounts:
+                - mountPath: /app/dist/config/app/{{ $root.Values.serviceTree.landscape }}.config.yaml
+                  name: config-volume
+                  readOnly: true
+                  subPath: {{ $root.Values.serviceTree.landscape }}.config.yaml
+
+          volumes:
+          - name: "config-volume"
+            configMap:
+              name: {{ include "gotrade-gopulse-cronjob.fullname-with-suffix" (dict "arg" "config" "root" $ ) }}
+              items:
+                - key: {{ $root.Values.serviceTree.landscape }}.config.yaml
+                  path: {{ $root.Values.serviceTree.landscape }}.config.yaml
+          {{- end }}
+
+          restartPolicy: {{ $cronjob.policies.restartPolicy }}
+          {{- with $root.Values.nodeSelector }}
+          nodeSelector:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with $root.Values.affinity }}
+          affinity:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with $root.Values.tolerations }}
+          tolerations:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+
+---
+{{- end }}
+{{- end }}

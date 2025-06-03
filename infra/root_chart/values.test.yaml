@@ -1,0 +1,54 @@
+landscape: &l test
+
+secret:
+  name: &secret 'gotrade-gopulse-secrets'
+  doppler:
+    enable: false
+  fake:
+    enable: true
+    path: env/.env.test
+
+migration:
+  enable: false
+
+api:
+  enable: false
+
+# -- integration test configuration
+test:
+  # -- service tree override landscape
+  serviceTree:
+    landscape: *l
+
+  # -- secret to mount as env to use for api
+  envFromSecret: *secret
+
+  # -- image to pull
+  image:
+    repository: gotrade-gopulse-test
+    pullPolicy: IfNotPresent
+    tag: ''
+
+  # -- command to execute to run test
+  command:
+    ['vitest', 'watch', '--config', './config/test/vitest.int.dev.config.ts']
+  #  command: [ "ash", "-c", "sleep infinity" ]
+
+  mountConfig: true
+  # -- override any config you want here
+  config: {}
+
+# -- configuring the main database, Postgres example
+gtidb:
+  enable: true
+maindb:
+  enable: true
+redshiftdb:
+  enable: true
+rediscache:
+  enable: true
+storagestorage:
+  enable: true
+
+cronjob:
+  enable: false

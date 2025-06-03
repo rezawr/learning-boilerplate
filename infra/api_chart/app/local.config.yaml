@@ -1,0 +1,70 @@
+# yaml-language-server: $schema=./schema.json
+$schema: ./schema.json
+host:
+  port: 3001
+  host: 0.0.0.0
+app:
+  swagger:
+    title: local Gotrade Gopulse
+  landscape: local
+otel:
+  logging:
+    enableAutoAPILogging: false
+    quietReqLogger: false
+databases:
+  gti:
+    dev:
+      autoMigrate: true
+      autoSeed: true
+      timeout: 300
+      debug: true
+
+  main:
+    dev:
+      autoMigrate: true
+      autoSeed: true
+      timeout: 300
+
+  redshift:
+    dev:
+      autoMigrate: true
+      autoSeed: true
+      timeout: 300
+
+caches:
+  redis:
+    dev:
+      autoSeed: true
+
+storages:
+  storage:
+    dev:
+      autoSeed: true
+      autoMigrate: true
+      timeout: 120
+
+auth0:
+  app_authentication_public_key: |
+    -----BEGIN CERTIFICATE-----
+    MIIDHTCCAgWgAwIBAgIJApi3WVVI/ijZMA0GCSqGSIb3DQEBCwUAMCwxKjAoBgNV
+    BAMTIWRldi11cXo0YnRlcGF5eGQ1MWpzLnVzLmF1dGgwLmNvbTAeFw0yMzA3MjAw
+    NzA2MjhaFw0zNzAzMjgwNzA2MjhaMCwxKjAoBgNVBAMTIWRldi11cXo0YnRlcGF5
+    eGQ1MWpzLnVzLmF1dGgwLmNvbTCCASIwDQYJKoZIhvcNAQEBBQADggEPADCCAQoC
+    ggEBALlp3M0LKYwS3LTgbyfQAsxsB9uh3BE+dse7XdwSwbBccjG0S5R5gmugqbso
+    2DHP9MwploTfA8MvCXCyHpX1wrJwREi85mV8RJrEVjcMewnD1Q/kGrZ6gvlCfmbu
+    6NjQsmvvIPuoBAc4kTczMSd4jdlsoKveR9HeetiKb196TOt9KTi/dy2iB7EawPst
+    sSB4VUAHclhJpi8Z8fXXVSik9urWONpVfUEVdrn2aCy2bb9UavJBgSLXR8tEA1+v
+    VsXzDDnjHGjHLtuEm68qk0inLIRP39n2qzyaoPHVpCgP0FqCkSrc3br48z2X47L3
+    VeJu4F6fmjo/w8+eCPOdCh/+W4UCAwEAAaNCMEAwDwYDVR0TAQH/BAUwAwEB/zAd
+    BgNVHQ4EFgQU5GJU0DcbEBivo8lXISr0SJJcNBcwDgYDVR0PAQH/BAQDAgKEMA0G
+    CSqGSIb3DQEBCwUAA4IBAQBIwHd7gtbza+mIwR0NtlfMOR2W7WLLulWhV0Gdi7Hz
+    gbW9f/XvpTGtdMgftMUiCTOjDpNQysep3KNiIw2jcVTMNbW+ECEAA9xofkXkIWky
+    mq9tsDva5rDkHduYeMgkHGoZnwitImVZUeTgGpnPXQtY0va21cIKeUm2OKG/S0kR
+    VRl6iiX9DwRQCBMju78Wti1Mp1tvnU42v0Lt9DIzOnJmMvsxDBTc/lOsEhIvD1sq
+    Nv4Zq7aqb2r6ADsXeMN3OFqfvqM+uROo2mRpmFO7gwve5ZRND2CXScobBe6VPZiN
+    F+ogwCsqk96okLXi7rHxh00JPJr8qkMKXrpieyqVQcpA
+    -----END CERTIFICATE-----
+
+cors:
+  origins:
+    ['http://localhost:3000', 'https://vincentius.devbox.dev.tr8.tech:3000']

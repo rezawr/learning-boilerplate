@@ -1,0 +1,37 @@
+# yaml-language-server: $schema=./schema.json
+$schema: ./schema.json
+app:
+  swagger:
+    title: test Gotrade Gopulse
+  landscape: test
+
+databases:
+  gti:
+    dev:
+      autoMigrate: true
+      autoSeed: true
+      timeout: 300
+
+  main:
+    dev:
+      autoMigrate: true
+      autoSeed: true
+      timeout: 300
+
+  redshift:
+    dev:
+      autoMigrate: true
+      autoSeed: true
+      timeout: 300
+
+caches:
+  redis:
+    dev:
+      autoSeed: true
+
+storages:
+  storage:
+    dev:
+      autoSeed: true
+      autoMigrate: true
+      timeout: 120

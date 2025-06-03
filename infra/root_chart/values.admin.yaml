@@ -1,0 +1,266 @@
+landscape: &l admin
+
+secret:
+  name: &secret 'gotrade-gopulse-secrets'
+  doppler:
+    name: gotrade-gopulse-store
+    enable: true
+    target: 'doppler-secret'
+    remoteRef: GOTRADE_GOPULSE_DOPPLER_TOKEN
+    secretKey: GOTRADE_GOPULSE_DOPPLER_TOKEN
+    secretStore:
+      name: doppler-store
+      kind: ClusterSecretStore
+    policy:
+      creation: Owner
+      deletion: Retain
+  fake:
+    enable: false
+
+migration:
+  # -- secret to mount as env to use for migration
+  envFromSecret: *secret
+
+  # -- enable migration job on production
+  enable: true
+  serviceTree:
+    # -- override the landscape
+    landscape: *l
+
+  # -- image to pull
+  image:
+    repository: harbor.admin.tr8.tech/pbc/tr8team/gotrade.gopulse/migrate-arm
+    pullPolicy: IfNotPresent
+    tag: ''
+
+  # -- command for migration
+  command: ['node', 'dist/src/migrate']
+
+  # -- whether to mount configmap
+  mountConfig: true
+
+  # -- overrides the config map
+  config:
+    mode: migration
+
+  # -- image pull secrets
+  imagePullSecrets:
+    - name: pbc-rbac-setup-docker-pull-secret-pbc
+
+  # -- whether to create service account or name of existing service account
+  serviceAccount:
+    create: false
+    name: ''
+
+  # -- maximum security for production use-case
+  podSecurityContext:
+    runAsNonRoot: true
+    runAsUser: 10001
+    runAsGroup: 10001
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 10001
+    runAsGroup: 10001
+    privileged: false
+    seccompProfile:
+      type: RuntimeDefault
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop:
+        - ALL
+    readOnlyRootFilesystem: false
+
+  # -- request and limits of migration
+  resources:
+    limits:
+      cpu: 1
+      memory: 1Gi
+    requests:
+      cpu: 100m
+      memory: 128Mi
+
+  # -- node selector, mainly for selecting ARM nodes in staging or production
+  nodeSelector:
+    kubernetes.io/arch: arm64
+
+api:
+  enable: true
+  # override the service tree to use the correct landscape
+  serviceTree:
+    landscape: *l
+
+  command:
+    - node
+    - dist/src/main
+
+  # -- secret to mount as env to use for api
+  envFromSecret: *secret
+
+  # -- request and limits of you application
+  resources:
+    requests:
+      cpu: 1
+      memory: 1Gi
+    limits:
+      cpu: 8
+      memory: 8Gi
+
+  service:
+    # -- external port of your application
+    port: 80
+    # -- internal port of your application
+    containerPort: 3000
+
+  # -- whether to enable auto-scaling
+  autoscaling:
+    enabled: true
+    maxReplicas: 100
+    minReplicas: 2
+    targetCPUUtilizationPercentage: 75
+    targetMemoryUtilizationPercentage: 75
+
+  # -- image to pull
+  image:
+    repository: harbor.admin.tr8.tech/pbc/tr8team/gotrade.gopulse/api-arm
+    pullPolicy: IfNotPresent
+    tag: ''
+
+  # -- whether to create service account or name of existing service account
+  serviceAccount:
+    create: false
+    name: ''
+
+  # use ARM nodes for production
+  nodeSelector:
+    kubernetes.io/arch: arm64
+
+  # -- image pull secrets
+  imagePullSecrets:
+    - name: pbc-rbac-setup-docker-pull-secret-pbc
+
+  ingress:
+    enabled: true
+    className: 'ambassador'
+    hosts:
+      # -- which host it should use
+      - host: api.gopulse.gotrade.admin.tr8.tech
+        paths:
+          - path: /
+            pathType: ImplementationSpecific
+            timeout: 100000
+    tls:
+      # -- issuer certificate for the said ingress
+      - hosts:
+          - api.gopulse.gotrade.admin.tr8.tech
+        # -- custom secret name, use LPSD
+        secretName: admin-gotrade-gopulse-api
+        # -- Currently, should use ZeroSSL issuer to issue certificates
+        issuerRef: cluster-issuer-zero-issuer
+
+  # -- maximum security for production use-case
+  podSecurityContext:
+    runAsNonRoot: true
+    runAsUser: 10001
+    runAsGroup: 10001
+
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 10001
+    runAsGroup: 10001
+    privileged: false
+    seccompProfile:
+      type: RuntimeDefault
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop:
+        - ALL
+    readOnlyRootFilesystem: true
+
+  # -- mount configmap as volume
+  mountConfig: true
+
+  # -- override any config you want here
+  config: {}
+
+# -- Integration test, should be disabled
+test:
+  # -- enable the test job
+  enable: false
+
+gtidb:
+  enable: false
+maindb:
+  enable: false
+redshiftdb:
+  enable: false
+rediscache:
+  enable: false
+storagestorage:
+  enable: false
+
+cronjob:
+  fullnameOverride: 'gopulse-be-cronjob'
+
+  serviceTree:
+    landscape: *l
+
+  envFromSecret: *secret
+
+  image:
+    repository: harbor.admin.tr8.tech/pbc/tr8team/gotrade.gopulse/cronjob-arm
+    pullPolicy: IfNotPresent
+    tag: ''
+
+  # -- whether to create service account or name of existing service account
+  serviceAccount:
+    create: false
+    name: ''
+
+  # use ARM nodes for production
+  nodeSelector:
+    kubernetes.io/arch: arm64
+
+  # -- image pull secrets
+  imagePullSecrets:
+    - name: pbc-rbac-setup-docker-pull-secret-pbc
+
+  mountConfig: true
+
+  config: {}
+
+  cronjobs:
+    exchange-rate-command:
+      schedule: '"0 22 * * *"'
+      policies:
+        concurrencyPolicy: Forbid
+        restartPolicy: OnFailure
+      resources:
+        limits:
+          cpu: 512m
+          memory: 1G
+        requests:
+          cpu: 256m
+          memory: 512Mi
+      command:
+        - node
+        - dist/src/command
+        - --
+        - exchange-rate
+
+    assign-cus-command:
+      schedule: '"0 2 * * *"'
+      policies:
+        concurrencyPolicy: Forbid
+        restartPolicy: OnFailure
+      resources:
+        limits:
+          cpu: 8
+          memory: 6G
+        requests:
+          cpu: 4
+          memory: 3G
+      command:
+        - node
+        - dist/src/command
+        - --
+        - update-customer-user-from-redshift

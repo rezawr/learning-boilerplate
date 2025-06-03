@@ -1,0 +1,74 @@
+apiVersion: v2
+name: gotrade-gopulse-root
+description: crm
+
+type: application
+
+version: 0.1.0
+
+appVersion: '1.16.0'
+
+dependencies:
+  - name: gotrade-gopulse-api
+    repository: file://../api_chart
+    version: 0.1.0
+    alias: api
+    condition: api.enable
+    tags:
+      - active
+  - name: gotrade-gopulse-cronjob
+    repository: file://../cronjob_chart
+    version: 0.1.0
+    alias: cronjob
+    condition: cronjob.enable
+    tags:
+      - active
+  - name: gotrade-gopulse-migration
+    repository: file://../migration_chart
+    version: 0.1.0
+    alias: migration
+    condition: migration.enable
+    tags:
+      - active
+  - name: gotrade-gopulse-test
+    repository: file://../test_chart
+    version: 0.1.0
+    alias: test
+    condition: test.enable
+    tags:
+      - active
+
+  #--scaffold cache start--
+  - name: dragonfly
+    version: v1.8.0
+    repository: oci://ghcr.io/dragonflydb/dragonfly/helm
+    alias: rediscache
+    condition: rediscache.enable
+
+  #--scaffold cache end--
+
+  #--scaffold storage start--
+  - name: minio
+    version: 12.7.0
+    repository: oci://registry-1.docker.io/bitnamicharts
+    alias: storagestorage
+    condition: storagestorage.enable
+  #--scaffold storage end--
+
+  #--scaffold database start--
+  - name: mysql
+    version: 9.10.10
+    repository: oci://registry-1.docker.io/bitnamicharts
+    alias: gtidb
+    condition: gtidb.enable
+  - name: postgresql
+    version: 12.5.5
+    repository: oci://registry-1.docker.io/bitnamicharts
+    alias: maindb
+    condition: maindb.enable
+  - name: postgresql
+    version: 12.5.5
+    repository: oci://registry-1.docker.io/bitnamicharts
+    alias: redshiftdb
+    condition: redshiftdb.enable
+#--scaffold database end--

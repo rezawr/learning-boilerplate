@@ -1,0 +1,93 @@
+replicaCount: 1
+
+envFromSecret: 'secret'
+
+serviceTree:
+  landscape: local
+  platform: gotrade
+  service: gopulse
+  designation: cronjob
+  layer: '2'
+  team: PBC
+
+image:
+  repository: gotrade-gopulse
+  pullPolicy: IfNotPresent
+  tag: ''
+
+mountConfig: true
+
+config:
+  mode: app
+
+imagePullSecrets: []
+
+nameOverride: ''
+fullnameOverride: ''
+
+serviceAccount:
+  create: false
+  annotations: {}
+  name: ''
+
+podAnnotations: {}
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
+
+securityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
+  privileged: false
+  seccompProfile:
+    type: RuntimeDefault
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
+  readOnlyRootFilesystem: true
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
+
+cronjobs:
+  task1-command:
+    schedule: '"0 0 * * *"'
+    policies:
+      concurrencyPolicy: Forbid
+      restartPolicy: OnFailure
+    resources:
+      limits:
+        cpu: 256m
+        memory: 512Mi
+      requests:
+        cpu: 128m
+        memory: 256Mi
+    command:
+      - node
+      - dist/src/command
+      - --
+      - task1
+  task2-command:
+    schedule: '"0 0 * * *"'
+    policies:
+      concurrencyPolicy: Forbid
+      restartPolicy: OnFailure
+    resources:
+      limits:
+        cpu: 256m
+        memory: 512Mi
+      requests:
+        cpu: 128m
+        memory: 256Mi
+    command:
+      - node
+      - dist/src/command
+      - --
+      - task2

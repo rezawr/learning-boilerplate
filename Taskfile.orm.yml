@@ -1,0 +1,20 @@
+version: '3'
+
+includes:
+  # ORM configurations
+  #--scaffold database start--
+  gti:
+    taskfile: tasks/Taskfile.orm.yml
+    vars:
+      GT_DATABASE: gti
+
+  main:
+    taskfile: tasks/Taskfile.orm.yml
+    vars:
+      GT_DATABASE: main
+
+  redshift:
+    taskfile: tasks/Taskfile.orm.yml
+    vars:
+      GT_DATABASE: redshift
+#--scaffold database end--

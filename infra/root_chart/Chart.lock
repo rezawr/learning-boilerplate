@@ -1,0 +1,30 @@
+dependencies:
+- name: gotrade-gopulse-api
+  repository: file://../api_chart
+  version: 0.1.0
+- name: gotrade-gopulse-cronjob
+  repository: file://../cronjob_chart
+  version: 0.1.0
+- name: gotrade-gopulse-migration
+  repository: file://../migration_chart
+  version: 0.1.0
+- name: gotrade-gopulse-test
+  repository: file://../test_chart
+  version: 0.1.0
+- name: dragonfly
+  repository: oci://ghcr.io/dragonflydb/dragonfly/helm
+  version: v1.8.0
+- name: minio
+  repository: oci://registry-1.docker.io/bitnamicharts
+  version: 12.7.0
+- name: mysql
+  repository: oci://registry-1.docker.io/bitnamicharts
+  version: 9.10.10
+- name: postgresql
+  repository: oci://registry-1.docker.io/bitnamicharts
+  version: 12.5.5
+- name: postgresql
+  repository: oci://registry-1.docker.io/bitnamicharts
+  version: 12.5.5
+digest: sha256:5ac13cea81d0c294b07a27926e935734af126683903117f092871ccb56491233
+generated: "2024-06-04T16:32:57.560028+08:00"

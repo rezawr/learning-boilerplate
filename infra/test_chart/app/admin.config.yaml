@@ -1,0 +1,113 @@
+# yaml-language-server: $schema=./schema.json
+$schema: ./schema.json
+mode: app
+host:
+  port: 3000
+  host: '::'
+otel:
+  logging:
+    enableAutoAPILogging: true
+    level: info
+    prettify: true
+    quietReqLogger: false
+  metrics:
+    api:
+      enable: true
+      defaultAttributes: {}
+      ignoreRoutes: ['/']
+      ignoreUndefinedRoutes: true
+    exporter:
+      interval: 1000
+      use: otlp
+      otlp:
+        compression: gzip
+        url: http://otel-otlp-collector.otel.svc:4318
+        timeout: 30000
+    hostMetrics: false
+  trace:
+    exporter:
+      use: otlp
+      otlp:
+        compression: gzip
+        url: http://otel-otlp-collector.otel.svc:4318
+        timeout: 30000
+app:
+  landscape: admin
+  swagger:
+    title: admin Gotrade Gopulse
+
+databases:
+  gti:
+    dev:
+      autoMigrate: false
+      autoSeed: false
+    migration:
+      migrate: false
+      seed: false
+      timeout: 30
+
+  main:
+    dev:
+      autoMigrate: false
+      autoSeed: false
+    migration:
+      migrate: true
+      seed: false
+      timeout: 30
+
+  redshift:
+    dev:
+      autoMigrate: false
+      autoSeed: false
+    migration:
+      migrate: false
+      seed: false
+      timeout: 30
+
+caches:
+  redis:
+    dev:
+      autoSeed: false
+    migration:
+      autoSeed: true
+    connection:
+      tls: true
+
+storages:
+  storage:
+    dev:
+      autoMigrate: false
+      autoSeed: false
+    migration:
+      autoSeed: true
+      autoMigrate: true
+    connection:
+      port: 443
+      useSSL: true
+      endpoint: s3.amazonaws.com
+
+auth0:
+  app_authentication_public_key: |
+    -----BEGIN CERTIFICATE-----
+    MIIDHzCCAgegAwIBAgIJMkCMx/HVOZotMA0GCSqGSIb3DQEBCwUAMC0xKzApBgNV
+    BAMTImdvcHVsc2UtZ290cmFkZS1hZG1pbi51cy5hdXRoMC5jb20wHhcNMjMwOTI3
+    MDc1NTM5WhcNMzcwNjA1MDc1NTM5WjAtMSswKQYDVQQDEyJnb3B1bHNlLWdvdHJh
+    ZGUtYWRtaW4udXMuYXV0aDAuY29tMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIB
+    CgKCAQEAk1QI7C+KEpqMU0zGxib1UO7sjI2SPsJY2dGwDMJdmWfumMXdUbl9K1RU
+    HQlelATcHQWq+9f+E4AK4AeapE2SpUonluvu6+buGRPj2/3rxEMOePdAAU7hD5A4
+    71aPekpgePBsxUCXQkMab+8bMKVHXll4hAtJdGLQhWehKKfMF4zG0qJt/zNWkmbb
+    G5tSJjt0OTWjkLW5UotIjoFjS7OA1FiSjhWVpPIZ4gGDv87g/GDwmaq/XFI/Qzts
+    Qq2TM14e3FPkNL81MoOYrB/2BTNCoAa5iPXFJn6uiJJEd5oyUBGfST35yHpyD8wF
+    IMtja8h9kx11xUnnArMIIJr+gCHrLwIDAQABo0IwQDAPBgNVHRMBAf8EBTADAQH/
+    MB0GA1UdDgQWBBSQGZ9uzpvMa9gJ6tj/l1iNKdQHczAOBgNVHQ8BAf8EBAMCAoQw
+    DQYJKoZIhvcNAQELBQADggEBADkKtGQX/5u9ItAyXCtTBu/scFxY7mg73ARFQAgp
+    Ffer5gfs6Z/9kO7hSJ1YIKH9MMC+PnEENsyOm6mJ2mJRUvcE9vjW+kOh163Byjfz
+    EIKp4hvsCCeLxfZZ5V7jFBVQOOFJurLh6S4ZKR5ZY0nnexBfqIL7FQjI08CnC1No
+    v1jiLUC9y3x7LeFx6MVa/wgFtfn/np0/EiRrcSJ2WMB/egQ6G3j1MCi30iPO8ndo
+    j6HHvJ81TxgC0YjxrNwH4NgnSFbSampcWBhZsC7lqyGt6FhAKOwxHkvaQKyNpQmv
+    h33gbCwfjq9qH43qgRtPFFaXjB4BNEvCx3tXCWclVpBCDv8=
+    -----END CERTIFICATE-----
+
+cors:
+  origins:
+    ['https://gopulse.tr8.wiki', 'https://gopulse-crm-fe-nextjs.pages.dev']

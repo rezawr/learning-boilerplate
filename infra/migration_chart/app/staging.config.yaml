@@ -1,0 +1,128 @@
+# yaml-language-server: $schema=./schema.json
+$schema: ./schema.json
+mode: app
+host:
+  port: 3000
+  host: '::'
+otel:
+  logging:
+    enableAutoAPILogging: true
+    level: info
+    prettify: true
+    quietReqLogger: false
+  metrics:
+    api:
+      enable: true
+      defaultAttributes: {}
+      ignoreRoutes: []
+      ignoreUndefinedRoutes: false
+    exporter:
+      interval: 1000
+      use: otlp
+      otlp:
+        compression: gzip
+        url: http://otel-otlp-collector.otel.svc:4318
+        timeout: 30000
+    hostMetrics: false
+  trace:
+    exporter:
+      use: otlp
+      otlp:
+        compression: gzip
+        url: http://otel-otlp-collector.otel.svc:4318
+        timeout: 30000
+app:
+  landscape: staging
+  swagger:
+    title: staging Gotrade Gopulse
+
+databases:
+  gti:
+    dev:
+      autoMigrate: false
+      autoSeed: false
+    migration:
+      migrate: false
+      seed: false
+      timeout: 30
+    driverOptions:
+      connection:
+        ssl:
+          rejectUnauthorized: true
+
+  main:
+    dev:
+      autoMigrate: false
+      autoSeed: false
+    migration:
+      migrate: true
+      seed: true
+      timeout: 30
+    driverOptions:
+      connection:
+        ssl: true
+
+  redshift:
+    dev:
+      autoMigrate: false
+      autoSeed: false
+    migration:
+      migrate: false
+      seed: false
+      timeout: 30
+    driverOptions:
+      connection:
+        ssl: true
+
+caches:
+  redis:
+    dev:
+      autoSeed: false
+    migration:
+      autoSeed: true
+    connection:
+      tls: true
+
+storages:
+  storage:
+    dev:
+      autoMigrate: false
+      autoSeed: false
+    migration:
+      autoSeed: true
+      autoMigrate: true
+    connection:
+      port: 443
+      useSSL: true
+      endpoint: s3.amazonaws.com
+
+auth0:
+  app_authentication_public_key: |
+    -----BEGIN CERTIFICATE-----
+    MIIDHTCCAgWgAwIBAgIJApi3WVVI/ijZMA0GCSqGSIb3DQEBCwUAMCwxKjAoBgNV
+    BAMTIWRldi11cXo0YnRlcGF5eGQ1MWpzLnVzLmF1dGgwLmNvbTAeFw0yMzA3MjAw
+    NzA2MjhaFw0zNzAzMjgwNzA2MjhaMCwxKjAoBgNVBAMTIWRldi11cXo0YnRlcGF5
+    eGQ1MWpzLnVzLmF1dGgwLmNvbTCCASIwDQYJKoZIhvcNAQEBBQADggEPADCCAQoC
+    ggEBALlp3M0LKYwS3LTgbyfQAsxsB9uh3BE+dse7XdwSwbBccjG0S5R5gmugqbso
+    2DHP9MwploTfA8MvCXCyHpX1wrJwREi85mV8RJrEVjcMewnD1Q/kGrZ6gvlCfmbu
+    6NjQsmvvIPuoBAc4kTczMSd4jdlsoKveR9HeetiKb196TOt9KTi/dy2iB7EawPst
+    sSB4VUAHclhJpi8Z8fXXVSik9urWONpVfUEVdrn2aCy2bb9UavJBgSLXR8tEA1+v
+    VsXzDDnjHGjHLtuEm68qk0inLIRP39n2qzyaoPHVpCgP0FqCkSrc3br48z2X47L3
+    VeJu4F6fmjo/w8+eCPOdCh/+W4UCAwEAAaNCMEAwDwYDVR0TAQH/BAUwAwEB/zAd
+    BgNVHQ4EFgQU5GJU0DcbEBivo8lXISr0SJJcNBcwDgYDVR0PAQH/BAQDAgKEMA0G
+    CSqGSIb3DQEBCwUAA4IBAQBIwHd7gtbza+mIwR0NtlfMOR2W7WLLulWhV0Gdi7Hz
+    gbW9f/XvpTGtdMgftMUiCTOjDpNQysep3KNiIw2jcVTMNbW+ECEAA9xofkXkIWky
+    mq9tsDva5rDkHduYeMgkHGoZnwitImVZUeTgGpnPXQtY0va21cIKeUm2OKG/S0kR
+    VRl6iiX9DwRQCBMju78Wti1Mp1tvnU42v0Lt9DIzOnJmMvsxDBTc/lOsEhIvD1sq
+    Nv4Zq7aqb2r6ADsXeMN3OFqfvqM+uROo2mRpmFO7gwve5ZRND2CXScobBe6VPZiN
+    F+ogwCsqk96okLXi7rHxh00JPJr8qkMKXrpieyqVQcpA
+    -----END CERTIFICATE-----
+
+cors:
+  origins:
+    [
+      'http://localhost:3000',
+      'https://dev.gopulse-crm-fe-nextjs.pages.dev',
+      'https://chatwoot.gopulse-crm-fe-nextjs.pages.dev',
+      'https://vincentius.devbox.dev.tr8.tech:3000',
+    ]

@@ -1,0 +1,49 @@
+replicaCount: 1
+
+envFromSecret: ''
+
+serviceTree:
+  landscape: develop
+  platform: gotrade
+  service: gopulse
+  designation: cronjob
+  layer: '2'
+  team: PBC
+
+image:
+  repository: gotrade-gopulse-cronjob
+  pullPolicy: IfNotPresent
+  tag: ''
+
+mountConfig: true
+
+config: {}
+
+imagePullSecrets: []
+
+nameOverride: ''
+fullnameOverride: ''
+
+serviceAccount:
+  create: false
+  annotations: {}
+  name: ''
+
+podAnnotations: {}
+
+podSecurityContext: {}
+
+securityContext:
+
+service:
+  type: ClusterIP
+  port: 80
+  containerPort: 3000
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
+
+cronjobs: {}

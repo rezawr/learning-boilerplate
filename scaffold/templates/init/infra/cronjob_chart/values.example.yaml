@@ -1,0 +1,110 @@
+replicaCount: 1
+
+envFromSecret: 'secret'
+
+serviceTree:
+  landscape: local
+  platform: <% platform %>
+  service: <% service %>
+  designation: cronjob
+  layer: '2'
+  team: <% team %>
+
+image:
+  repository: <% platform %>-<% service %>
+  pullPolicy: IfNotPresent
+  tag: ''
+
+# livenessProbe:
+#   httpGet:
+#     path: /
+#     port: http
+#   initialDelaySeconds: 5
+# readinessProbe:
+#   httpGet:
+#     path: /
+#     port: http
+#   initialDelaySeconds: 5
+
+# -- whether to use config map or not
+mountConfig: true
+
+config:
+  mode: app
+
+imagePullSecrets: []
+
+nameOverride: ''
+fullnameOverride: ''
+
+serviceAccount:
+  create: false
+  annotations: {}
+  name: ''
+
+podAnnotations: {}
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
+
+securityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
+  privileged: false
+  seccompProfile:
+    type: RuntimeDefault
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
+  readOnlyRootFilesystem: true
+
+# service:
+#   type: ClusterIP
+#   port: 80
+#   containerPort: 3000
+
+# ingress:
+#   enabled: true
+#   className: 'traefik'
+#   annotations: {}
+#   hosts:
+#     - host: cronjob.<% service %>.<% platform %>.local.lvh.me
+#       paths:
+#         - path: /
+#           pathType: ImplementationSpecific
+#           timeout: 120000
+#   tls:
+#     - hosts:
+#         - cronjob.<% service %>.<% platform %>.local.lvh.me
+#       secretName: host
+#       issuerRef: sample
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
+
+cronjobs:
+  - name: cronjob-name-testing1
+    schedule: '"0 0 * * *"'
+    policies:
+      concurrencyPolicy: Forbid
+      restartPolicy: OnFailure
+    resources:
+      limits:
+        cpu: 256m
+        memory: 512Mi
+      requests:
+        cpu: 128m
+        memory: 256Mi
+    server:
+      port: 8001
+    command:
+      - node
+      - dist/src/command
+      - task-name1
